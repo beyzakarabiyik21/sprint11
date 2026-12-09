@@ -1,53 +1,16 @@
-# Kampüs Etkinlikleri
+# Kampüs Etkinlikleri — Frontend
 
-Fakültedeki seminer, atölye, söyleşi ve yarışmaları listeleyen, aranabilen ve yönetilebilen React + TypeScript uygulaması.
-
-
+React + TypeScript + Vite. Veriler backend API'sinden Axios ile gelir.
 
 Beyza Karabiyik · 2416501003
-
-## Özellikler
-
-- **10 route** (React Router)
-- **Context API** (`AppContext`): etkinlik listesi ve kullanıcı bilgisi tüm sayfalarda ortak kullanılır
-- **Ekle / güncelle / sil**: Yönetim sayfasından yapılır, silmeden önce onay istenir; değişiklikler ana sayfa, liste ve detay sayfalarına anında yansır (localStorage'a da kaydedilir)
-- **Arama ve kategori filtresi**: Etkinlikler sayfasında
-- **Form doğrulama**: etkinlik formu, giriş, kayıt ve şifremi unuttum formlarında alan bazlı hata mesajları
-- **Mobil uyumlu** görünüm
-
-## Sayfalar
-
-| Route | Sayfa |
-| --- | --- |
-| `/` | Ana sayfa (yaklaşan 2 etkinlik) |
-| `/etkinlikler` | Tüm etkinlikler, arama ve filtre |
-| `/etkinlikler/:id` | Etkinlik detayı |
-| `/yonetim` | Etkinlik yönetimi (tablo, düzenle, sil) |
-| `/yonetim/ekle` | Etkinlik ekle |
-| `/yonetim/duzenle/:id` | Etkinlik güncelle |
-| `/giris` | Giriş yap |
-| `/kayit` | Kayıt ol |
-| `/sifremi-unuttum` | Şifremi unuttum |
-| `*` | 404 sayfası |
-
-## Klasör yapısı
-
-```
-src/
-  components/
-    events/    EventCard, EventList, EventFilter, EventDetail
-    forms/     EventForm, FormField
-    layout/    Header, Navigation, Footer, Layout
-  context/     AppContext
-  data/        events
-  pages/       10 sayfa bileşeni
-  types/       campus-event
-  utils/       filter-events, format-date, validate
-```
 
 ## Çalıştırma
 
 ```bash
+cd frontend
 npm install
-npm run dev
+cp .env.example .env   # VITE_API_BASE_URL=http://localhost:3000
+npm run dev            # http://localhost:5173
 ```
+
+Backend de açık olmalı (`cd backend && npm run dev`). Özellikler, sayfalar ve klasör yapısı için ana dizindeki [README.md](../README.md) dosyasına bakın.

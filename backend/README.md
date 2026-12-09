@@ -28,6 +28,9 @@ Sunucu `http://localhost:3000` adresinde açılır. Kontrol için tarayıcıda `
 | --- | --- | --- |
 | `PORT` | Sunucunun dinlediği port | `3000` |
 | `MONGODB_URI` | MongoDB bağlantı adresi (`/kampus` veritabanı) | — (zorunlu) |
+| `JWT_SECRET` | Token imzalama anahtarı | — (zorunlu) |
+| `JWT_EXPIRES_IN` | Token süresi (ör. `1h`) | — (zorunlu) |
+| `CORS_ORIGIN` | İzin verilen frontend adresi (`http://localhost:5173`) | — (zorunlu) |
 
 `.env` dosyası GitHub'a gönderilmez. `.env.example` içinde yalnızca yer tutucu (`mongodb://127.0.0.1:27017/kampus`) bulunur; gerçek Atlas adresi ve şifre sadece kendi `.env` dosyanıza yazılır.
 
@@ -111,7 +114,7 @@ Terminalden aynı test: `newman run https://webdersi.vercel.app/test.json`. Son 
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
-`JWT_SECRET` ya da `JWT_EXPIRES_IN` yoksa sunucu açılmaz. Kodda yedek secret yoktur.
+`JWT_SECRET`, `JWT_EXPIRES_IN` ya da `CORS_ORIGIN` yoksa sunucu açılmaz. Kodda yedek değer yoktur.
 
 | Endpoint | Token | Yanıt |
 | --- | --- | --- |

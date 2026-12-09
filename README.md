@@ -1,77 +1,92 @@
 # Kampüs Etkinlikleri
 
-Fakültedeki seminer, atölye, söyleşi ve yarışmaları listeleyen, aranabilen ve yönetilebilen React + TypeScript uygulaması.
+Fakültedeki seminer, atölye, söyleşi ve yarışmaları listeleyen, aranabilen ve yönetilebilen full-stack uygulama. Frontend (React + TypeScript + Vite) kendi REST API'si (Node + Express + MongoDB) ile konuşur.
 
 Beyza Karabiyik · 2416501003
 
 ## Özellikler
 
-- **10 route** (React Router)
-- **Context API** (`AppContext`): etkinlik listesi ve kullanıcı bilgisi tüm sayfalarda ortak kullanılır
-- **Ekle / güncelle / sil**: Yönetim sayfasından yapılır, silmeden önce onay istenir; değişiklikler ana sayfa, liste ve detay sayfalarına anında yansır (localStorage'a da kaydedilir)
-- **Arama ve kategori filtresi**: Etkinlikler sayfasında
-- **Form doğrulama**: etkinlik formu, giriş, kayıt ve şifremi unuttum formlarında alan bazlı hata mesajları
-- **Mobil uyumlu** görünüm
+- **Veri API'den**: liste, detay ve yaklaşan etkinlikler backend'den Axios ile gelir; sahte veri yoktur
+- **Üç durum**: her sayfada "Yükleniyor…", hata mesajı (`role="alert"`) ve "Henüz etkinlik yok." / "Kayıt bulunamadı."
+- **Kayıt ve giriş**: JWT token `localStorage`'da saklanır, sayfa yenilenince `GET /auth/me` ile oturum geri yüklenir
+- **Menü oturuma göre değişir**: giriş yapılınca kullanıcının adı ve Çıkış düğmesi görünür
+- **Korumalı sayfalar**: yönetim, ekleme ve düzenleme giriş ister; giriş yapmayan giriş sayfasına gider
+- **Ekle / güncelle / sil**: önce API, sonra state; liste sayfa yenilenmeden güncellenir, çift tıklama tek kayıt oluşturur
+- **Sahiplik**: Düzenle ve Sil düğmeleri yalnızca etkinliğin sahibine görünür; asıl kontrol backend'dedir (403)
+- **Arama ve kategori**: `GET /events?search=…&category=…` olarak backend'e gider, süzmeyi backend yapar
+- **CORS**: backend yalnızca `CORS_ORIGIN` adresine izin verir
 
 ## Sayfalar
 
-| Route | Sayfa |
-| --- | --- |
-| `/` | Ana sayfa (yaklaşan 2 etkinlik) |
-| `/etkinlikler` | Tüm etkinlikler, arama ve filtre |
-| `/etkinlikler/:id` | Etkinlik detayı |
-| `/yonetim` | Etkinlik yönetimi (tablo, düzenle, sil) |
-| `/yonetim/ekle` | Etkinlik ekle |
-| `/yonetim/duzenle/:id` | Etkinlik güncelle |
-| `/giris` | Giriş yap |
-| `/kayit` | Kayıt ol |
-| `/sifremi-unuttum` | Şifremi unuttum |
-| `*` | 404 sayfası |
+| Route | Sayfa | Giriş gerekir mi? |
+| --- | --- | --- |
+| `/` | Ana sayfa (`/events/upcoming`) | Hayır |
+| `/etkinlikler` | Tüm etkinlikler, arama ve kategori | Hayır |
+| `/etkinlikler/:id` | Etkinlik detayı (`/events/:id`) | Hayır |
+| `/yonetim` | Etkinlik yönetimi (tablo, düzenle, sil) | Evet |
+| `/yonetim/ekle` | Etkinlik ekle | Evet |
+| `/yonetim/duzenle/:id` | Etkinlik güncelle (yalnızca sahibi) | Evet |
+| `/giris` | Giriş yap | Hayır |
+| `/kayit` | Kayıt ol | Hayır |
+| `/sifremi-unuttum` | Şifremi unuttum | Hayır |
+| `*` | 404 sayfası | Hayır |
 
-## Klasör yapısı
+## Frontend klasör yapısı
 
 ```
-src/
+frontend/src/
   components/
     events/    EventCard, EventList, EventFilter, EventDetail
     forms/     EventForm, FormField
     layout/    Header, Navigation, Footer, Layout
-  context/     AppContext
-  data/        events
+    auth/      ProtectedRoute (giriş isteyen sayfaları sarar)
+  api/         client (Axios + token interceptor + hata mesajları), event-service, auth-service
+  context/     EventsProvider + useEvents, AuthProvider + useAuth
+  hooks/       useEventById
   pages/       10 sayfa bileşeni
-  types/       campus-event
-  utils/       filter-events, format-date, validate
+  types/       CampusEvent (_id, owner), User
+  utils/       format-date (tarih dönüştürücüler), validate
 ```
 
 ## Çalıştırma
 
-Proje iki bölümden oluşur. İkisini aynı anda çalıştırmak için iki ayrı terminal açın.
+İki terminal gerekir: biri backend, biri frontend. İkisi de açık olmalı.
 
-### Backend (Node + Express + MongoDB)
+Backend:
 
 ```bash
 cd backend
 npm install
-cp .env.example .env
+cp .env.example .env   # MONGODB_URI, JWT_SECRET ve CORS_ORIGIN'i doldurun
+npm run seed           # örnek etkinlikleri yazar (veritabanındaki kullanıcı ve etkinlikleri siler)
+npm run dev            # API (http://localhost:3000)
 ```
 
-`.env` dosyasındaki `MONGODB_URI` değerini kendi MongoDB Atlas bağlantı adresinizle değiştirin (`<db_password>` yerine şifrenizi yazın, `.net/` sonrasına `kampus` ekleyin). Bu dosya GitHub'a gönderilmez.
-
-```bash
-npm run seed   # 6 örnek etkinliği veritabanına yazar
-npm run dev    # http://localhost:3000
-```
-
-Terminalde `MongoDB bağlandı (Atlas): ...` ve `API: http://localhost:3000` yazılarını görmelisiniz. Kontrol için tarayıcıda `http://localhost:3000/health` adresini açın. Endpoint'ler ve Postman koleksiyonu için [backend/README.md](backend/README.md) dosyasına bakın.
-
-### Frontend (React + TypeScript + Vite)
+Frontend:
 
 ```bash
 cd frontend
 npm install
-npm run dev    # http://localhost:5173
+cp .env.example .env   # VITE_API_BASE_URL=http://localhost:3000
+npm run dev            # geliştirme sunucusu (http://localhost:5173)
+npm run build          # üretim derlemesi
 ```
 
-Terminalde yazan adresi (`http://localhost:5173`) tarayıcıda açın.
+Tarayıcıda `http://localhost:5173` adresini açın. `127.0.0.1` ya da başka bir port CORS'a takılır.
+
+## Ortam değişkenleri
+
+| Dosya | Değişken | Açıklama |
+| --- | --- | --- |
+| `frontend/.env` | `VITE_API_BASE_URL` | API adresi (`http://localhost:3000`) |
+| `backend/.env` | `PORT` | Sunucu portu (`3000`) |
+| `backend/.env` | `MONGODB_URI` | MongoDB bağlantı adresi |
+| `backend/.env` | `JWT_SECRET` | Token imzalama anahtarı |
+| `backend/.env` | `JWT_EXPIRES_IN` | Token süresi (ör. `1h`) |
+| `backend/.env` | `CORS_ORIGIN` | İzin verilen frontend adresi (`http://localhost:5173`, sonunda `/` yok) |
+
+`.env` dosyaları GitHub'a gönderilmez; repoda yalnızca `.env.example` dosyaları vardır.
+
+Endpoint'ler ve Postman koleksiyonu için [backend/README.md](backend/README.md) dosyasına bakın.
 
 `frontend/vercel.json`, sayfa yenilendiğinde route'ların Vercel'de 404 vermemesi için tüm istekleri `index.html`'e yönlendirir.
