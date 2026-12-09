@@ -4,9 +4,10 @@ import { formatDate } from "../../utils/format-date";
 
 interface EventDetailProps {
   event: CampusEvent;
+  canEdit?: boolean; // yalnızca sahibi düzenleyebilir
 }
 
-function EventDetail({ event }: EventDetailProps) {
+function EventDetail({ event, canEdit = false }: EventDetailProps) {
   const kunye = (
     <aside className="kunye">
       <h2>Etkinlik Künyesi</h2>
@@ -42,9 +43,11 @@ function EventDetail({ event }: EventDetailProps) {
           <Link to="/etkinlikler" className="buton">
             ← Listeye dön
           </Link>
-          <Link to={`/yonetim/duzenle/${event.id}`} className="buton">
-            Bu etkinliği güncelle
-          </Link>
+          {canEdit && (
+            <Link to={`/yonetim/duzenle/${event._id}`} className="buton">
+              Bu etkinliği güncelle
+            </Link>
+          )}
         </div>
       </div>
 

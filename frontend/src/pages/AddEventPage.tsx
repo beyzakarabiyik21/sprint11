@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router";
-import { useApp } from "../context/useApp";
+import { useEvents } from "../context/useEvents";
 import Header from "../components/layout/Header";
 import EventForm from "../components/forms/EventForm";
 
 function AddEventPage() {
-  const { addEvent } = useApp();
+  const { addEvent } = useEvents();
   const navigate = useNavigate();
 
   return (
@@ -13,8 +13,9 @@ function AddEventPage() {
       <main className="dar">
         <EventForm
           submitLabel="Kaydet"
-          onSubmit={(data) => {
-            addEvent(data);
+          onSubmit={async (data) => {
+            // Hata olursa EventForm yakalar ve mesajı gösterir; kullanıcı sayfada kalır
+            await addEvent(data);
             navigate("/yonetim");
           }}
         />

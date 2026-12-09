@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { useApp } from "../context/useApp";
+import { useAuth } from "../context/useAuth";
+import { getErrorMessage } from "../api/client";
 import { cleanErrors, validateEmail, validatePassword } from "../utils/validate";
 import type { Errors } from "../utils/validate";
 import Header from "../components/layout/Header";
@@ -10,14 +11,19 @@ import FormField from "../components/forms/FormField";
 type Field = "email" | "password";
 
 function LoginPage() {
-  const { user, login, logout } = useApp();
+  const { user, login, logout } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors<Field>>({});
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitting) return;
+
+    // 1. Alan kontrolleri
     const found = cleanErrors<Field>({
       email: validateEmail(email),
       password: validatePassword(password),
@@ -25,8 +31,18 @@ function LoginPage() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    login(email.trim());
-    navigate("/yonetim");
+    // 2. API'ye git
+    setSubmitting(true);
+    setServerError("");
+    try {
+      await login(email.trim(), password);
+      // 3. Başarılı → yönetim sayfası
+      navigate("/yonetim");
+    } catch (err) {
+      // 4. Hata → formun üstünde mesaj; form temizlenmez
+      setServerError(getErrorMessage(err, { 401: "E-posta ya da şifre hatalı." }));
+      setSubmitting(false);
+    }
   }
 
   if (user) {
@@ -50,6 +66,12 @@ function LoginPage() {
       <Header title="Giriş Yap" />
       <main className="dar">
         <form className="form" noValidate onSubmit={handleSubmit}>
+          {serverError && (
+            <p className="mesaj-kutusu hata" role="alert">
+              {serverError}
+            </p>
+          )}
+
           <FormField id="email" label="E-posta" error={errors.email}>
             <input
               id="email"
@@ -78,13 +100,12 @@ function LoginPage() {
             />
           </FormField>
 
-          <button type="submit" className="buton">
-            Giriş yap
+          <button type="submit" className="buton" disabled={submitting}>
+            {submitting ? "Giriş yapılıyor…" : "Giriş yap"}
           </button>
         </form>
 
         <p className="form-linkleri">
-          <Link to="/sifremi-unuttum">Şifremi unuttum</Link>
           <Link to="/kayit">Hesabın yok mu? Kayıt ol</Link>
         </p>
       </main>

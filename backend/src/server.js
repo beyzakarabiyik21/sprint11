@@ -4,8 +4,8 @@ import { connectDatabase } from "./config/database.js";
 
 const PORT = process.env.PORT || 3000;
 
-// Secret yoksa token imzalanamaz: hemen dur (yedek değer YOK)
-for (const key of ["JWT_SECRET", "JWT_EXPIRES_IN"]) {
+// Secret yoksa token imzalanamaz, CORS_ORIGIN yoksa cors herkese açılır: hemen dur (yedek değer YOK)
+for (const key of ["JWT_SECRET", "JWT_EXPIRES_IN", "CORS_ORIGIN"]) {
   if (!process.env[key]) {
     console.error(`${key} tanımlı değil (.env dosyasını kontrol edin)`);
     process.exit(1);

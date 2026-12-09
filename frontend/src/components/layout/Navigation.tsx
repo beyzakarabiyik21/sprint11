@@ -1,29 +1,50 @@
-import { NavLink } from "react-router";
-import { useApp } from "../../context/useApp";
+import { NavLink, useNavigate } from "react-router";
+import { useAuth } from "../../context/useAuth";
 
-const menuItems = [
-  { to: "/", label: "Ana Sayfa" },
-  { to: "/etkinlikler", label: "Etkinlikler" },
-  { to: "/yonetim", label: "Yönetim" },
-  { to: "/giris", label: "Giriş" },
-];
+const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? "aktif" : "");
 
 function Navigation() {
-  const { user } = useApp();
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
 
   return (
     <nav>
-      {menuItems.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === "/"}
-          className={({ isActive }) => (isActive ? "aktif" : "")}
-        >
-          {/* Giriş yapılınca "Giriş" yerine kullanıcı adı görünür */}
-          {item.to === "/giris" && user ? user.name : item.label}
-        </NavLink>
-      ))}
+      <NavLink to="/" end className={linkClass}>
+        Ana Sayfa
+      </NavLink>
+      <NavLink to="/etkinlikler" className={linkClass}>
+        Etkinlikler
+      </NavLink>
+
+      {/* Token kontrolü sürerken oturum bağlantıları gösterilmez */}
+      {!loading &&
+        (user ? (
+          <>
+            <NavLink to="/yonetim" className={linkClass}>
+              Yönetim
+            </NavLink>
+            <span className="kullanici">
+              <span className="kullanici-adi">{user.name}</span>
+              <button type="button" className="cikis-butonu" onClick={handleLogout}>
+                Çıkış
+              </button>
+            </span>
+          </>
+        ) : (
+          <>
+            <NavLink to="/giris" className={linkClass}>
+              Giriş
+            </NavLink>
+            <NavLink to="/kayit" className={linkClass}>
+              Kayıt
+            </NavLink>
+          </>
+        ))}
     </nav>
   );
 }

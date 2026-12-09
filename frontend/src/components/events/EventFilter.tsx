@@ -1,5 +1,5 @@
 import type { Category } from "../../types/campus-event";
-import { categories } from "../../data/events";
+import { categories } from "../../types/campus-event";
 
 interface EventFilterProps {
   searchText: string;

@@ -254,6 +254,14 @@ textarea:focus {
   color: var(--renk-koyu);
 }
 
+/* API hatası (role="alert") */
+.mesaj-kutusu.hata {
+  background: #fdf0ef;
+  border: 1px solid var(--hata-renk);
+  color: var(--hata-renk);
+  margin: 0 0 1rem;
+}
+
 /* Detay sayfası */
 .detay {
   display: grid;
@@ -339,6 +347,17 @@ textarea:focus {
   background-color: var(--hata-renk);
 }
 
+/* İstek sürerken kilitli düğme */
+.buton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.soluk {
+  color: var(--renk-koyu);
+}
+
 .islem-butonlari {
   display: flex;
   flex-wrap: wrap;
@@ -370,11 +389,11 @@ textarea:focus {
 }
 
 .yonetim-tablosu .buton {
-  padding: 0.6rem 2.4rem;
+  padding: 0.4rem 0.9rem;
 }
 
 .yonetim-tablosu .buton.tehlike {
-  padding: 0.6rem 2rem;
+  padding: 0.4rem 0.9rem;
 }
 
 footer {
@@ -452,4 +471,28 @@ footer p {
     flex: 1;
     padding: 0.6rem 1rem;
   }
+}
+
+/* Menüde oturum: kullanıcı adı ve Çıkış */
+nav .kullanici {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+}
+
+.cikis-butonu {
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: var(--kose);
+  padding: 0.25rem 0.8rem;
+  font-family: var(--font);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.cikis-butonu:hover {
+  background-color: rgba(255, 255, 255, 0.2);
 }

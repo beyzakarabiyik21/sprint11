@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { Category } from "../../types/campus-event";
-import type { EventInput } from "../../context/app-context";
-import { categories } from "../../data/events";
+import { categories } from "../../types/campus-event";
+import type { Category, EventInput } from "../../types/campus-event";
+import { getErrorMessage } from "../../api/client";
 import { cleanErrors } from "../../utils/validate";
 import type { Errors } from "../../utils/validate";
 import FormField from "./FormField";
@@ -10,9 +10,9 @@ import FormField from "./FormField";
 type Field = "title" | "category" | "date" | "time" | "location" | "capacity" | "description";
 
 interface EventFormProps {
-  initial?: EventInput;
+  initial?: EventInput; // tarih kutunun biçiminde ("YYYY-AA-GG")
   submitLabel: string;
-  onSubmit: (data: EventInput) => void;
+  onSubmit: (data: EventInput) => Promise<void>;
 }
 
 const empty = {
@@ -30,6 +30,10 @@ function EventForm({ initial, submitLabel, onSubmit }: EventFormProps) {
     initial ? { ...initial, capacity: String(initial.capacity) } : empty
   );
   const [errors, setErrors] = useState<Errors<Field>>({});
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  // Çok hızlı çift tıklamada ikinci istek de engellensin
+  const submittingRef = useRef(false);
 
   function change(field: Field, value: string) {
     setValues((v) => ({ ...v, [field]: value }));
@@ -56,22 +60,34 @@ function EventForm({ initial, submitLabel, onSubmit }: EventFormProps) {
     });
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const found = validate();
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    onSubmit({
-      ...initial,
-      title: values.title.trim(),
-      category: values.category as Category,
-      date: values.date,
-      time: values.time,
-      location: values.location.trim(),
-      capacity: Number(values.capacity),
-      description: values.description.trim(),
-    });
+    submittingRef.current = true;
+    setSubmitting(true);
+    setServerError("");
+    try {
+      await onSubmit({
+        title: values.title.trim(),
+        category: values.category as Category,
+        date: values.date,
+        time: values.time,
+        location: values.location.trim(),
+        capacity: Number(values.capacity),
+        description: values.description.trim(),
+      });
+      // Başarılıysa sayfa yönlendirir; düğme kilitli kalır
+    } catch (err) {
+      // Hata: mesaj formun üstünde, yazılanlar silinmez, düğme yeniden açılır
+      setServerError(getErrorMessage(err));
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   // Her alan için ortak erişilebilirlik özellikleri
@@ -83,6 +99,12 @@ function EventForm({ initial, submitLabel, onSubmit }: EventFormProps) {
 
   return (
     <form className="form" noValidate onSubmit={handleSubmit}>
+      {serverError && (
+        <p className="mesaj-kutusu hata" role="alert">
+          {serverError}
+        </p>
+      )}
+
       <FormField id="title" label="Etkinlik Adı" error={errors.title}>
         <input
           type="text"
@@ -154,8 +176,8 @@ function EventForm({ initial, submitLabel, onSubmit }: EventFormProps) {
         />
       </FormField>
 
-      <button type="submit" className="buton">
-        {submitLabel}
+      <button type="submit" className="buton" disabled={submitting}>
+        {submitting ? "Gönderiliyor…" : submitLabel}
       </button>
     </form>
   );

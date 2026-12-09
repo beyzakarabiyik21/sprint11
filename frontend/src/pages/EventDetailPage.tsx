@@ -1,23 +1,39 @@
 import { Link, useParams } from "react-router";
-import { useApp } from "../context/useApp";
-import { findEventById } from "../utils/filter-events";
+import { useEventById } from "../hooks/useEventById";
+import { useAuth } from "../context/useAuth";
 import Header from "../components/layout/Header";
 import EventDetail from "../components/events/EventDetail";
 
 function EventDetailPage() {
   const { id = "" } = useParams();
-  const { events } = useApp();
-  const event = findEventById(events, id);
+  const { user } = useAuth();
+  // Sayfa kendi verisini kendisi ister: GET /events/:id
+  const { event, loading, error } = useEventById(id);
 
-  if (!event) {
+  if (loading) {
+    return (
+      <>
+        <Header title="Etkinlik Detayı" />
+        <main>
+          <p className="sonuc">Yükleniyor…</p>
+        </main>
+      </>
+    );
+  }
+
+  if (error || !event) {
     return (
       <>
         <Header title="Etkinlik Bulunamadı" />
         <main>
-          <p>Aradığınız etkinlik silinmiş ya da hiç var olmamış olabilir.</p>
-          <Link to="/etkinlikler" className="buton">
-            ← Listeye dön
-          </Link>
+          <p className="mesaj-kutusu hata" role="alert">
+            {error || "Kayıt bulunamadı."}
+          </p>
+          <p>
+            <Link to="/etkinlikler" className="buton">
+              ← Listeye dön
+            </Link>
+          </p>
         </main>
       </>
     );
@@ -27,7 +43,7 @@ function EventDetailPage() {
     <>
       <Header title={event.title} text={`${event.category} · ${event.location}`} />
       <main>
-        <EventDetail event={event} />
+        <EventDetail event={event} canEdit={user?._id === event.owner} />
       </main>
     </>
   );

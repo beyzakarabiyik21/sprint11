@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
-import { useApp } from "../context/useApp";
+import { useAuth } from "../context/useAuth";
 import { validateEmail } from "../utils/validate";
 import Header from "../components/layout/Header";
 import FormField from "../components/forms/FormField";
 
 function ForgotPasswordPage() {
-  const { user } = useApp();
+  const { user } = useAuth();
   // Giriş yapılmışsa e-posta alanı kullanıcının adresiyle dolu gelir
   const [email, setEmail] = useState(user?.email ?? "");
   const [error, setError] = useState<string | undefined>();

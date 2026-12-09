@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import "./App.css";
-import { AppProvider } from "./context/AppContext";
 import Layout from "./components/layout/Layout";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import HomePage from "./pages/HomePage";
 import EventsPage from "./pages/EventsPage";
 import EventDetailPage from "./pages/EventDetailPage";
@@ -15,24 +15,43 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/etkinlikler" element={<EventsPage />} />
-            <Route path="/etkinlikler/:id" element={<EventDetailPage />} />
-            <Route path="/yonetim" element={<AdminPage />} />
-            <Route path="/yonetim/ekle" element={<AddEventPage />} />
-            <Route path="/yonetim/duzenle/:id" element={<EditEventPage />} />
-            <Route path="/giris" element={<LoginPage />} />
-            <Route path="/kayit" element={<RegisterPage />} />
-            <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </AppProvider>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/etkinlikler" element={<EventsPage />} />
+          <Route path="/etkinlikler/:id" element={<EventDetailPage />} />
+          <Route
+            path="/yonetim"
+            element={
+              <ProtectedRoute>
+                <AdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/yonetim/ekle"
+            element={
+              <ProtectedRoute>
+                <AddEventPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/yonetim/duzenle/:id"
+            element={
+              <ProtectedRoute>
+                <EditEventPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/giris" element={<LoginPage />} />
+          <Route path="/kayit" element={<RegisterPage />} />
+          <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
