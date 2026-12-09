@@ -31,48 +31,58 @@ Beyza Karabiyik · 2416501003
 | `/sifremi-unuttum` | Şifremi unuttum | Hayır |
 | `*` | 404 sayfası | Hayır |
 
-## Frontend klasör yapısı
+## Klasör yapısı
 
 ```
-frontend/src/
+src/
+  api/         client, event-service, auth-service
   components/
+    auth/      ProtectedRoute
     events/    EventCard, EventList, EventFilter, EventDetail
     forms/     EventForm, FormField
     layout/    Header, Navigation, Footer, Layout
-    auth/      ProtectedRoute (giriş isteyen sayfaları sarar)
-  api/         client (Axios + token interceptor + hata mesajları), event-service, auth-service
-  context/     EventsProvider + useEvents, AuthProvider + useAuth
+  context/     AuthContext, EventsContext, useAuth, useEvents
   hooks/       useEventById
   pages/       10 sayfa bileşeni
-  types/       CampusEvent (_id, owner), User
-  utils/       format-date (tarih dönüştürücüler), validate
+  types/       campus-event, user
+  utils/       format-date, validate
 ```
+
+Bütün istekler `api/client.ts` içindeki tek Axios istemcisinden geçer. Token her isteğe burada eklenir; sayfalar Axios'u doğrudan çağırmaz, servis fonksiyonlarını kullanır.
 
 ## Çalıştırma
 
-İki terminal gerekir: biri backend, biri frontend. İkisi de açık olmalı.
+Proje iki bölümden oluşur. İkisini aynı anda çalıştırmak için iki ayrı terminal açın; biri kapalıysa uygulama veri alamaz.
 
-Backend:
+### Backend (Node + Express + MongoDB)
 
 ```bash
 cd backend
 npm install
-cp .env.example .env   # MONGODB_URI, JWT_SECRET ve CORS_ORIGIN'i doldurun
-npm run seed           # örnek etkinlikleri yazar (veritabanındaki kullanıcı ve etkinlikleri siler)
-npm run dev            # API (http://localhost:3000)
+cp .env.example .env
 ```
 
-Frontend:
+`.env` dosyasındaki değerleri kendi bilgilerinizle değiştirin: `MONGODB_URI` için MongoDB Atlas bağlantı adresinizi, `JWT_SECRET` için uzun ve rastgele bir değeri yazın. `CORS_ORIGIN` frontend'in adresidir ve `http://localhost:5173` olarak kalabilir. Bu dosya GitHub'a gönderilmez.
+
+```bash
+npm run seed
+npm run dev
+```
+
+`npm run seed` örnek etkinlikleri yükler; çalıştırmadan önce veritabanındaki kullanıcıları ve etkinlikleri temizlediğini unutmayın. Sunucu açılınca terminalde `API: http://localhost:3000` yazısı görünür.
+
+### Frontend (React + TypeScript + Vite)
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # VITE_API_BASE_URL=http://localhost:3000
-npm run dev            # geliştirme sunucusu (http://localhost:5173)
-npm run build          # üretim derlemesi
+cp .env.example .env
+npm run dev
 ```
 
-Tarayıcıda `http://localhost:5173` adresini açın. `127.0.0.1` ya da başka bir port CORS'a takılır.
+`.env` içinde API adresi (`VITE_API_BASE_URL`) yazılıdır; backend'i başka bir adreste çalıştırıyorsanız yalnızca bu satırı değiştirin. `.env` değiştikten sonra Vite'ı yeniden başlatmak gerekir.
+
+Terminalde yazan adresi (`http://localhost:5173`) tarayıcıda açın. Aynı uygulamayı `127.0.0.1` ya da farklı bir port üzerinden açarsanız backend isteğe izin vermez (CORS). Yayına almak için `npm run build` komutu `dist` klasörünü oluşturur.
 
 ## Ortam değişkenleri
 
